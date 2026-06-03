@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+
+<title>CineTrack - کنترل کامل</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a;
+  --bg2: #141414;
+  --bg3: #1f1f1f;
+  --bg4: #2a2a2a;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --red: #e50914;
+  --red2: #ff1a1a;
+  --text: #ffffff;
+  --text2: #a3a3a3;
+  --text3: #555;
+  --green: #46d369;
+  --amber: #f5c518;
+  --radius: 6px;
+  --radius-lg: 10px;
+  font-size: 14px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { 
+  font-family: 'Vazirmatn', sans-serif; 
+  background: var(--bg); 
+  color: var(--text); 
+  min-height: 100vh; 
+  direction: rtl; 
+  /* رندر کردن نرم‌تر و شفاف‌تر فونت‌ها در سافاری مک */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: var(--bg2); } ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+/* Header - افکت شیشه مات اختصاصی اپل */
+.header { 
+  position: -webkit-sticky;
+  position: sticky; 
+  top: 0; 
+  z-index: 50; 
+  background: linear-gradient(to bottom, rgba(10,10,10,0.98) 0%, rgba(10,10,10,0.85) 100%); 
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px); 
+  border-bottom: 1px solid var(--border); 
+  padding: 14px 24px; 
+  display: flex; 
+  align-items: center; 
+  gap: 16px; 
+}
+.logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.logo-mark { font-size: 22px; font-weight: 700; color: var(--red); letter-spacing: -1px; font-style: italic; text-decoration: none;}
+.logo-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.header-mid { flex: 1; display: flex; align-items: center; gap: 12px; }
+
+/* Search */
+.search-wrap { position: relative; flex: 1; max-width: 380px; }
+.search-input { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 36px 8px 12px; color: var(--text); font-family: 'Vazirmatn', sans-serif; font-size: 13px; direction: rtl; outline: none; transition: border-color 0.2s; }
+.search-input:focus { border-color: var(--text2); }
+.search-icon { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 14px; pointer-events: none; }
+
+/* Stats bar */
+.stats-bar { display: flex; gap: 6px; flex-shrink: 0; }
+.stat { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 5px 12px; font-size: 11px; color: var(--text2); white-space: nowrap; }
+.stat strong { color: var(--text); font-size: 13px; }
+
+/* Tabs */
+.tabs-wrap { padding: 0 24px; border-bottom: 1px solid var(--border); display: flex; gap: 0; overflow-x: auto; justify-content: space-between; align-items: center; }
+.tabs-buttons { display: flex; gap: 4px; }
+.tab-btn { padding: 13px 18px; background: none; border: none; color: var(--text2); font-family: 'Vazirmatn', sans-serif; font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--text); border-bottom-color: var(--red); font-weight: 600; }
+
+/* Content */
+.content { padding: 24px; }
+
+/* Hero banner */
+.hero { position: relative; height: 220px; border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 28px; display: none; }
+.hero-img { width: 100%; height: 100%; object-fit: cover; object-position: top; filter: brightness(0.4); }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(to left, rgba(10,10,10,0.9) 0%, rgba(10,10,10,0.2) 60%, transparent 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; }
+.hero-badge { font-size: 10px; color: var(--green); font-weight: 600; text-transform: uppercase; margin-bottom: 6px; }
+.hero-title { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+.hero-ep { font-size: 13px; color: var(--text2); }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius); border: none; font-family: 'Vazirmatn', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; text-decoration: none; }
+.btn-red { background: var(--red); color: white; }
+.btn-red:hover { background: var(--red2); }
+
+/* Cards grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+
+/* Card */
+.card { background: var(--bg2); border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; position: relative; display: flex; flex-direction: column; border: 1px solid var(--border); }
+.card:hover { transform: scale(1.03); box-shadow: 0 8px 32px rgba(0,0,0,0.6); z-index: 2; }
+.card-poster { width: 100%; aspect-ratio: 2/3; object-fit: cover; background: var(--bg3); display: block; }
+.card-poster-placeholder { width: 100%; aspect-ratio: 2/3; background: linear-gradient(135deg, var(--bg3) 0%, var(--bg4) 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text3); font-size: 28px; text-align: center; padding: 10px; }
+.card-ph-title { font-size: 12px; color: var(--text2); margin-top: 8px; }
+
+.card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.card-name { font-size: 13px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-ep-info { font-size: 11px; color: var(--text2); margin-bottom: 8px; }
+.card-footer { display: flex; align-items: center; justify-content: space-between; font-size: 11px; margin-top: auto; }
+.imdb-rating { color: #f5c518; font-weight: 700; display: flex; align-items: center; gap: 3px; }
+
+.badge { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 600; }
+.badge-watching { background: rgba(229,9,20,0.15); color: #ff6b6b; }
+.badge-done { background: rgba(70,211,105,0.15); color: var(--green); }
+.badge-planned { background: rgba(245,197,24,0.15); color: var(--amber); }
+.badge-movie { background: rgba(100,149,237,0.15); color: #6495ed; }
+
+/* Action Buttons inside Card */
+.card-actions { display: flex; gap: 4px; margin-top: 8px; border-top: 1px solid var(--border); padding-top: 8px; }
+.action-btn { flex: 1; background: var(--bg3); border: 1px solid var(--border); color: var(--text2); padding: 4px; font-size: 11px; font-family: 'Vazirmatn', sans-serif; cursor: pointer; border-radius: 4px; transition: all 0.2s; }
+.action-btn:hover { background: var(--bg4); color: white; }
+
+/* Toast */
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 12px 20px; font-size: 13px; color: var(--text); transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1); z-index: 999; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 32px rgba(0,0,0,0.6); opacity: 0; }
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* Modal */
+.modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; align-items: center; justify-content: center; z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.2s; backdrop-filter: blur(4px); }
+.modal-bg.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius-lg); padding: 24px; width: 380px; max-width: 92vw; }
+.modal h3 { font-size: 16px; font-weight: 700; margin-bottom: 18px; }
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 11px; color: var(--text2); margin-bottom: 5px; display: block; font-weight: 600; }
+.form-input, .form-select { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 12px; color: var(--text); font-family: 'Vazirmatn', sans-serif; font-size: 13px; outline: none; }
+.form-input:focus, .form-select:focus { border-color: var(--red); }
+.type-toggle { display: flex; gap: 6px; }
+.type-btn { flex: 1; padding: 8px; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); color: var(--text2); font-family: 'Vazirmatn', sans-serif; font-size: 12px; cursor: pointer; transition: all 0.15s; }
+.type-btn.active { background: var(--red); border-color: var(--red); color: white; font-weight: 600; }
+.modal-actions { display: flex; gap: 8px; margin-top: 20px; }
+.btn-confirm { flex: 1; padding: 10px; background: var(--red); border: none; border-radius: var(--radius); color: white; font-family: 'Vazirmatn', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; }
+.btn-confirm:hover { background: var(--red2); }
+.btn-cancel { padding: 10px 16px; background: transparent; border: 1px solid var(--border2); border-radius: var(--radius); color: var(--text2); font-family: 'Vazirmatn', sans-serif; font-size: 13px; cursor: pointer; }
+
+@media (max-width: 600px) {
+  .header { flex-direction: column; align-items: stretch; padding: 12px; gap: 10px; }
+  .header-mid { width: 100%; }
+  .search-wrap { max-width: 100%; }
+  .stats-bar { justify-content: space-between; }
+  .tabs-wrap { flex-direction: column; gap: 10px; padding: 10px; align-items: stretch; }
+  .tabs-buttons { justify-content: space-between; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div>
+      <a href="#" class="logo-mark">CINE<span style="color:white;">TRACK</span></a>
+      <div class="logo-sub">دستیار هوشمند فیلم و سریال</div>
+    </div>
+  </div>
+  <div class="header-mid">
+    <div class="search-wrap">
+      <input class="search-input" id="search" placeholder="جستجو در لیست شما..." oninput="handleSearch(this.value)" />
+      <span class="search-icon">🔍</span>
+    </div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat">▶ <strong id="s-watching">0</strong> در حال دیدن</div>
+    <div class="stat">✓ <strong id="s-done">0</strong> تموم شده</div>
+    <div class="stat">☆ <strong id="s-planned">0</strong> تو برنامه</div>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs-buttons">
+    <button class="tab-btn active" id="tab-watching" onclick="switchTab('watching')">▶ در حال دیدن</button>
+    <button class="tab-btn" id="tab-done" onclick="switchTab('done')">✓ تموم‌شده</button>
+    <button class="tab-btn" id="tab-planned" onclick="switchTab('planned')">☆ می‌خوام ببینم</button>
+    <button class="tab-btn" id="tab-movie" onclick="switchTab('movie')">🎬 فیلم‌ها</button>
+  </div>
+  <button class="btn btn-red" onclick="openModal()">➕ اضافه کردن</button>
+</div>
+
+<div class="content">
+  <div class="hero" id="hero-banner">
+    <img src="" class="hero-img" id="hero-img">
+    <div class="hero-overlay">
+      <div class="hero-badge">آخرین فعالیت شما</div>
+      <div class="hero-title" id="hero-title">نام فیلم / سریال</div>
+      <div class="hero-ep" id="hero-ep">قسمت جدید</div>
+    </div>
+  </div>
+
+  <div id="main-grid" class="grid"></div>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h3>➕ اضافه کردن به لیست</h3>
+    <div class="form-group">
+      <label class="form-label">نام انگلیسی (جهت دریافت پوستر و امتیاز)</label>
+      <input class="form-input" id="m-name" placeholder="مثلاً: Breaking Bad" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">قسمت فعلی / توضیحات</label>
+      <input class="form-input" id="m-ep" placeholder="مثلاً: فصل 1 قسمت 3" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">وضعیت تماشا</label>
+      <select class="form-select" id="m-status">
+        <option value="watching">در حال دیدن</option>
+        <option value="planned">می‌خوام ببینم</option>
+        <option value="done">تموم شده</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">نوع اثر</label>
+      <div class="type-toggle">
+        <button class="type-btn active" id="t-series" onclick="setModalType('series')">📺 سریال</button>
+        <button class="type-btn" id="t-movie" onclick="setModalType('movie')">🎬 فیلم</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-confirm" onclick="confirmAdd()">اضافه کن</button>
+      <button class="btn-cancel" onclick="closeModal()">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">عملیات موفقیت‌آمیز بود</span>
+</div>
+
+<script>
+const TMDB_API_KEY = "1cd9d8e8e74a4d26a6fc5ed1c6e8e5c5";
+// استفاده از کلید اصلی ایمیج سرور TMDB
+const POSTER_BASE = "https://image.tmdb.org/t/p/w300";
+
+let currentTab = 'watching';
+let currentModalType = 'series';
+let searchQuery = '';
+
+// دیتابیس لوکال
+let db = JSON.parse(localStorage.getItem('cinetrack_db')) || {
+  items: [
+    { id: 1, name: 'The Last of Us', ep: 'فصل 1 قسمت 5', type: 'series', status: 'watching', poster: null, rating: null },
+    { id: 2, name: 'Inception', ep: 'کامل دیدم', type: 'movie', status: 'movie', poster: null, rating: null }
+  ],
+  nextId: 3
+};
+
+window.onload = function() {
+  updateStats();
+  renderGrid();
+  db.items.forEach(item => {
+    if (!item.poster) fetchOnlineData(item.id, item.name);
+  });
+};
+
+// 🌟 موتور جدید و هوشمند متصل به اینترنت همراه با پروکسی تصویر برای دور زدن تحریم‌ها
+async function fetchOnlineData(id, name) {
+  try {
+    const url = `https://api.themoviedb.org/3/search/multi?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(name)}&language=en-US`;
+    const res = await fetch(url);
+    
+    if (!res.ok) throw new Error("API Blocked");
+
+    const data = await res.json();
+    const result = data.results?.[0];
+    
+    if (result) {
+      const itemIndex = db.items.findIndex(i => i.id === id);
+      if (itemIndex !== -1) {
+        // تغییر طلایی: اگر سرور تصویر اصلی لود نشد، مستقیماً از سیستم معکوس wsrv.nl رد می‌شود تا حتماً نمایش داده شود.
+        db.items[itemIndex].poster = result.poster_path 
+          ? `https://wsrv.nl/?url=image.tmdb.org/t/p/w300${result.poster_path}` 
+          : 'placeholder';
+          
+        // دریافت امتیاز اصلی (TMDB Rating معتبرترین جایگزین سیستم غیررایگان IMDb است)
+        db.items[itemIndex].rating = result.vote_average ? result.vote_average.toFixed(1) : 'N/A';
+        
+        saveDB();
+        renderGrid();
+      }
+    }
+  } catch(e) {
+    console.error("API error, trying standalone image fetch...", e);
+    showToast('⚠️ اگر پوسترها لود نشدند، لطفاً اتصال VPN خود را بررسی کنید.');
+  }
+}
+
+function saveDB() {
+  localStorage.setItem('cinetrack_db', JSON.stringify(db));
+  updateStats();
+}
+
+function updateStats() {
+  document.getElementById('s-watching').textContent = db.items.filter(i => i.status === 'watching').length;
+  document.getElementById('s-done').textContent = db.items.filter(i => i.status === 'done').length;
+  document.getElementById('s-planned').textContent = db.items.filter(i => i.status === 'planned').length;
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  renderGrid();
+}
+
+function handleSearch(val) {
+  searchQuery = val.toLowerCase();
+  renderGrid();
+}
+
+function renderGrid() {
+  const grid = document.getElementById('main-grid');
+  grid.innerHTML = '';
+
+  let filtered = db.items.filter(item => {
+    const matchesTab = item.status === currentTab;
+    const matchesSearch = item.name.toLowerCase().includes(searchQuery);
+    return matchesTab && matchesSearch;
+  });
+
+  const heroSection = document.getElementById('hero-banner');
+  if (currentTab === 'watching' && filtered.length > 0) {
+    const lastItem = filtered[filtered.length - 1];
+    if (lastItem.poster && lastItem.poster !== 'placeholder') {
+      document.getElementById('hero-img').src = lastItem.poster;
+      document.getElementById('hero-title').textContent = lastItem.name;
+      document.getElementById('hero-ep').textContent = `وضعیت: ${lastItem.ep}`;
+      heroSection.style.display = 'block';
+    } else {
+      heroSection.style.display = 'none';
+    }
+  } else {
+    heroSection.style.display = 'none';
+  }
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text3); padding: 40px 0;">لیست شما خالی است... نام انگلیسی فیلم‌ها را وارد کنید.</div>`;
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    
+    let posterHTML = `<div class="card-poster-placeholder">🎬<div class="card-ph-title">${item.name}</div></div>`;
+    if (item.poster && item.poster !== 'placeholder') {
+      posterHTML = `<img src="${item.poster}" class="card-poster" alt="${item.name}">`;
+    }
+
+    card.innerHTML = `
+      ${posterHTML}
+      <div class="card-body">
+        <div>
+          <div class="card-name" title="${item.name}">${item.name}</div>
+          <div class="card-ep-info">${item.ep || 'بدون توضیحات'}</div>
+        </div>
+        <div class="card-footer">
+          <span class="imdb-rating">⭐ ${item.rating || '---'}</span>
+          <span class="badge badge-${item.status}">${getStatusLabel(item.status)}</span>
+        </div>
+        <div class="card-actions">
+          <button class="action-btn" onclick="deleteItem(${item.id}, event)">🗑️ حذف</button>
+          <button class="action-btn" onclick="promoteItem(${item.id}, event)">🔄 وضعیت</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function getStatusLabel(status) {
+  if (status === 'watching') return 'در حال تماشا';
+  if (status === 'done') return 'تمام شده';
+  if (status === 'planned') return 'در برنامه';
+  return 'فیلم';
+}
+
+function openModal() { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function setModalType(type) {
+  currentModalType = type;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`t-${type}`).classList.add('active');
+}
+
+function confirmAdd() {
+  const name = document.getElementById('m-name').value.trim();
+  const ep = document.getElementById('m-ep').value.trim();
+  let status = document.getElementById('m-status').value;
+
+  if (!name) {
+    showToast('❌ لطفاً نام را وارد کنید');
+    return;
+  }
+
+  if (currentModalType === 'movie' && status === 'watching') {
+    status = 'movie'; 
+  }
+
+  const newItem = {
+    id: db.nextId++,
+    name: name,
+    ep: ep,
+    type: currentModalType,
+    status: status,
+    poster: null,
+    rating: null
+  };
+
+  db.items.push(newItem);
+  saveDB();
+  fetchOnlineData(newItem.id, name);
+  renderGrid();
+  closeModal();
+  showToast('✅ به لیست اضافه شد و در حال دریافت آنلاین اطلاعات...');
+  
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-ep').value = '';
+}
+
+function deleteItem(id, event) {
+  event.stopPropagation();
+  db.items = db.items.filter(i => i.id !== id);
+  saveDB();
+  renderGrid();
+  showToast('🗑️ آیتم حذف شد');
+}
+
+function promoteItem(id, event) {
+  event.stopPropagation();
+  const index = db.items.findIndex(i => i.id === id);
+  if (index !== -1) {
+    const current = db.items[index].status;
+    if (current === 'watching') db.items[index].status = 'done';
+    else if (current === 'done') db.items[index].status = 'planned';
+    else db.items[index].status = 'watching';
+    
+    saveDB();
+    renderGrid();
+    showToast('🔄 وضعیت به‌روزرسانی شد');
+  }
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
